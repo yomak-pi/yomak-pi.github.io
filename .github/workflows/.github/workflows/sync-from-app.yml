@@ -1,0 +1,46 @@
+name: sync-from-app
+
+# Keeps this Pi edition site on the same build as the main app site.
+# The main repo is public, so no secret is needed: this workflow copies it over
+# the working tree and commits only when something changed.
+on:
+  schedule:
+    - cron: "*/20 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-from-app
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Copy the current build from the main app repo
+        run: |
+          git clone --depth 1 https://github.com/yomak-app/yomak-app.github.io.git /tmp/src
+          rsync -a --delete \
+            --exclude .git \
+            --exclude .github \
+            --exclude validation-key.txt \
+            --exclude terms.html \
+            /tmp/src/ ./
+
+      - name: Commit and push if anything changed
+        run: |
+          git config user.name "yomak-sync"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "already in sync with the main app build"
+            exit 0
+          fi
+          git commit -m "auto: sync from yomak-app ($(date -u +%Y-%m-%dT%H:%MZ))"
+          git push

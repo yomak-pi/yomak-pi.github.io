@@ -1,7 +1,14 @@
 // Sign in with Pi Network. Inside Pi Browser: Pi.authenticate. In a normal browser: Pi Sign-in (OAuth) once PI_CLIENT_ID is set.
+// The Pi OAuth client id belongs to the Pi Developer Portal entry for the domain the app is served from, so it is
+// picked by hostname: the same build then runs on the public site and on the Pi edition site, each with its own id.
 (function(){
-  var PI_CLIENT_ID="rHU8OBzAds4prB0d7YNJL-HWUIHzTKO1fenUQC9kBK8"; // public OAuth client id from the Pi Developer Portal (Pi Sign-in section). Empty = only Pi Browser route.
-  var PI_SANDBOX=/[?&]sandbox=1\b/.test(location.search); // true only when opened with ?sandbox=1 (Pi developer sandbox run)
+  var PI_IDS={
+    "yomak-app.github.io":"-VQnBGX2gCa9JaNBxGMeCs6a-9r5zP0eZuEvR3UvOt0",
+    "yomak-social.github.io":"rHU8OBzAds4prB0d7YNJL-HWUIHzTKO1fenUQC9kBK8",
+    "yomak-pi.github.io":"rHU8OBzAds4prB0d7YNJL-HWUIHzTKO1fenUQC9kBK8"
+  };
+  var PI_CLIENT_ID=PI_IDS[location.hostname]||""; // no entry for this host: Pi Browser route only
+  var PI_SANDBOX=/[?&]sandbox=1\b/.test(location.search); // ?sandbox=1 = run the Pi developer sandbox outside Pi Browser
   var inPi=function(){return /PiBrowser/i.test(navigator.userAgent||"")||PI_SANDBOX};
   function loadSdk(){return new Promise(function(ok,no){
     if(window.Pi)return ok();
